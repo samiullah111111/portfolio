@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samiullah Cheema | Unreal Game Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* NEW STYLES for WHITE and BLUE old-school vibe */
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background-color: #f0f8ff; /* Alice Blue background */
+            color: #0d173b; /* Dark Blue text */
+            overflow: hidden; 
+        }
+        
+        .crt-screen {
+            width: 100vw;
+            height: 100vh;
+            overflow-y: auto;
+            border: 2rem solid #d0d8e8; /* Light blue-grey bezel */
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.4);
+            position: relative;
+            background-color: #f0f8ff;
+        }
+
+        .crt-screen::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            z-index: 2;
+            background-size: 100% 4px;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .crt-screen::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: rgba(18, 16, 16, 0.05);
+            opacity: 0;
+            z-index: 2;
+            pointer-events: none;
+            animation: scanline 12s linear infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.8; } 50% { opacity: 1; } 100% { opacity: 0.8; }
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); } 100% { transform: translateY(100%); }
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', cursive;
+        }
+        .panel {
+            background: rgba(0, 150, 255, 0.05);
+            border: 2px solid rgba(0, 150, 255, 0.3);
+        }
+        .header-panel {
+            background-color: rgba(240, 248, 255, 0.8);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 2px solid rgba(0, 150, 255, 0.2);
+        }
+        .neon-text-pixel {
+            text-shadow:
+                0 0 3px rgba(0, 209, 255, 0.7),
+                0 0 8px rgba(0, 209, 255, 0.5),
+                2px 2px 0px rgba(0, 0, 0, 0.1);
+            color: #0d173b;
+        }
+        
+        .section-hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .section-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .nav-item {
+            transition: all 0.2s;
+            color: #0d173b;
+            font-weight: 700; /* Bolder nav items */
+        }
+        .nav-item:hover {
+            background-color: #0d173b;
+            color: #f0f8ff;
+            text-shadow: none;
+        }
+       
+        .floating-char {
+            position: absolute;
+            opacity: 0.25;
+            animation-name: float;
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+            pointer-events: none;
+            image-rendering: pixelated;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-25px) translateX(20px); }
+            100% { transform: translateY(0px) translateX(0px); }
+        }
+         @keyframes float-alt {
+            0% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(20px) translateX(-15px); }
+            100% { transform: translateY(0px) translateX(0px); }
+        }
+        
+        .glitch {
+            position: relative;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #f0f8ff;
+            overflow: hidden;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00c1;
+            clip-path: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim-1 2.5s infinite linear alternate-reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00fff9, 2px 2px #ff00c1;
+            clip-path: rect(85px, 450px, 95px, 0);
+            animation: glitch-anim-2 3.5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim-1 { 0% { clip-path: rect(32px, 9999px, 94px, 0); } 100% { clip-path: rect(4px, 9999px, 83px, 0); } }
+        @keyframes glitch-anim-2 { 0% { clip-path: rect(59px, 9999px, 20px, 0); } 100% { clip-path: rect(40px, 9999px, 100px, 0); } }
+
+        .section-title-wrapper {
+            position: relative;
+            display: inline-block;
+            padding: 0 1rem;
+        }
+        .section-title-wrapper::before, .section-title-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: rgba(0, 150, 255, 0.6);
+            border-style: solid;
+        }
+        .section-title-wrapper::before { top: -5px; left: 0; border-width: 3px 0 0 3px; }
+        .section-title-wrapper::after { bottom: -5px; right: 0; border-width: 0 3px 3px 0; }
+        .mission-visual {
+            image-rendering: pixelated;
+            object-fit: contain;
+            width: 100%;
+            height: 100%;
+        }
+
+        .pixel-button {
+            background-color: white;
+            border: 3px solid #0d173b;
+            box-shadow: 6px 6px 0px #0d173b;
+            transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+        }
+        .group:hover .pixel-button, .pixel-button:hover {
+            transform: translate(4px, 4px);
+            box-shadow: 2px 2px 0px #0d173b;
+        }
+
+        .skill-terminal {
+            background-color: #0d173b;
+            color: #f0f8ff;
+            border: 4px solid #d0d8e8;
+            padding: 1.5rem;
+        }
+        .skill-item {
+            display: block;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            position: relative;
+        }
+        .skill-item:hover {
+            background-color: #f0f8ff;
+            color: #0d173b;
+        }
+        .skill-item:hover::after {
+            content: '█';
+            animation: blink 1s step-end infinite;
+            position: absolute;
+            right: 1rem;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        
+        /* Video Modal Styles */
+        .video-modal {
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-container {
+            position: relative;
+            width: 80%;
+            max-width: 900px;
+            background: #0d173b;
+            border: 4px solid #d0d8e8;
+            padding: 10px;
+        }
+        .video-container video {
+            width: 100%;
+            display: block;
+        }
+        .close-video {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            color: #f0f8ff;
+            background-color: #0d173b;
+            font-size: 30px;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            text-align: center;
+            border: 2px solid #d0d8e8;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="crt-screen">
+
+    <!-- Header / Game Menu -->
+    <header class="header-panel fixed top-0 left-0 right-0 z-50 m-2 md:m-4" style="top: 2rem; left: 2rem; right: 2rem;">
+        <nav class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#" class="font-pixel text-lg md:text-xl font-bold neon-text-pixel">UNREAL_DEV</a>
+            <div class="hidden md:flex space-x-6 items-center text-xs px-2">
+                <a href="#player-info" class="nav-item px-2 py-1">PLAYER</a>
+                <a href="#dev-journey" class="nav-item px-2 py-1">JOURNEY</a>
+                <a href="#dev-philosophy" class="nav-item px-2 py-1">PHILOSOPHY</a>
+                <a href="#missions" class="nav-item px-2 py-1">MISSIONS</a>
+                <a href="#future-missions" class="nav-item px-2 py-1">FUTURE</a>
+                <a href="#loadout" class="nav-item px-2 py-1">LOADOUT</a>
+                <a href="#comms" class="nav-item px-2 py-1">CONTACT</a>
+            </div>
+            <a href="sAMIULLAH CHEEMA (1).pdf" target="_blank" class="hidden md:inline-block bg-blue-500/10 text-blue-800 border-2 border-blue-500 px-3 py-2 hover:bg-blue-800 hover:text-white transition-all duration-300 text-xs font-bold">RESUME</a>
+             <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-gray-800 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden p-4 space-y-2 text-center text-sm">
+             <a href="#player-info" class="block nav-item py-1">PLAYER</a>
+             <a href="#dev-journey" class="block nav-item py-1">JOURNEY</a>
+             <a href="#dev-philosophy" class="block nav-item py-1">PHILOSOPHY</a>
+             <a href="#missions" class="block nav-item py-1">MISSIONS</a>
+             <a href="#future-missions" class="block nav-item py-1">FUTURE</a>
+             <a href="#loadout" class="block nav-item py-1">LOADOUT</a>
+             <a href="#comms" class="block nav-item py-1">CONTACT</a>
+             <a href="sAMIULLAH CHEEMA (1).pdf" target="_blank" class="block bg-blue-500/10 text-blue-800 border border-blue-500 px-3 py-2 hover:bg-blue-800 hover:text-white transition-all duration-300 text-xs font-semibold mt-2">RESUME</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 pt-32 pb-16">
+
+        <!-- Hero Section -->
+        <section id="hero" class="h-[70vh] flex flex-col items-center justify-center text-center relative">
+            <div class="absolute inset-0 overflow-hidden z-0">
+                <!-- Characters & Objects -->
+                <div class="floating-char w-28 text-gray-700" style="top: 15%; left: 10%; animation-duration: 15s;">
+                    <svg viewBox="0 0 64 64" fill="currentColor"><path d="M32 2h-4v4h-4v4h-4v4h-4v4H4v4h4v4h4v4h4v4h4v4h4v4h4v4h4v-4h4v-4h4v-4h4v-4h4v-4h-4v-4h-4v-4h-4v-4h-4v-4h-4v-4h-4z M28 6h4v4h-4z m-4 4h4v4h-4z m-4 4h4v4h-4z m-4 4H8v4h4z m0 4H8v4h4z m4 4h4v4h-4z m4 4h4v4h-4z m4 4h4v4h-4z m4 4h4v4h-4z m4-4h4v-4h-4z m4-4h4v-4h-4z m4-4h4v-4h-4z m4-4h4v-4h-4z m0-4h4v-4h-4z m-4-4h-4v-4h4z m-4-4h-4v-4h4z m-4-4h-4v-4h4z"/></svg>
+                </div>
+                 <div class="floating-char w-24 text-gray-700" style="top: 40%; right: 15%; animation-duration: 12s; animation-delay: -2s; animation-name: float-alt;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z m-2 14H8v-2h2v2z m0-4H8V8h2v4z m4 4h-2v-2h2v2z m0-4h-2V8h2v4z"/></svg>
+                </div>
+                <div class="floating-char w-28 text-gray-700" style="bottom: 15%; left: 20%; animation-duration: 18s; animation-delay: -5s;">
+                    <svg viewBox="0 0 64 64" fill="currentColor"><path d="M32 2a30 30 0 00-30 30h6a24 24 0 0124-24v-6zm30 30a30 30 0 00-30-30v6a24 24 0 0124 24h6zM2 32a30 30 0 0030 30v-6A24 24 0 018 32H2z M32 62a30 30 0 0030-30h-6a24 24 0 01-24 24v6z"/></svg>
+                </div>
+                 <div class="floating-char w-24 text-gray-700" style="top: 70%; right: 25%; animation-duration: 8s; animation-delay: -3s; animation-name: float-alt;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z m-1-12H9v8h2v-8z m4 0h-2v8h2v-8z"/></svg>
+                </div>
+                 <div class="floating-char w-20 text-gray-700" style="bottom: 40%; right: 10%; animation-duration: 14s; animation-delay: -7s;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18V3H3z m16 16H5V5h14v14z m-4-6h-2v2h2v-2z m-4 0h-2v2h2v-2z m4-4h-2v2h2v-2z m-4 0h-2v2h2v-2z"/></svg>
+                </div>
+                 <div class="floating-char w-16 text-gray-700" style="top: 55%; left: 5%; animation-duration: 10s; animation-delay: -1s; animation-name: float-alt;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </div>
+                 <div class="floating-char w-20 text-gray-700" style="top: 10%; right: 45%; animation-duration: 11s; animation-delay: -4s;">
+                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z m-5-8h10v2H7v-2z"/></svg>
+                </div>
+                 <div class="floating-char w-16 text-gray-700" style="bottom: 15%; right: 18%; animation-duration: 13s; animation-delay: -6s; animation-name: float-alt;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22L12 2z m0 4l7 12H5l7-12z"/></svg>
+                </div>
+            </div>
+            <div class="z-10">
+                <h1 id="typewriter-name" class="font-pixel text-2xl md:text-4xl lg:text-5xl neon-text-pixel mb-4 tracking-widest glitch" data-text="SAMIULLAH CHEEMA"></h1>
+                <h2 id="typewriter-title" class="text-md md:text-lg text-blue-800 font-semibold"></h2>
+            </div>
+        </section>
+
+        <!-- Player Info Section -->
+        <section id="player-info" class="py-48 scroll-mt-28 section-hidden">
+            <div class="text-center mb-12">
+                <div class="section-title-wrapper">
+                     <h2 class="font-pixel text-2xl md:text-3xl neon-text-pixel">PLAYER_INFO</h2>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-5 gap-8">
+                <div class="md:col-span-3 panel p-6">
+                    <h3 class="font-bold text-lg text-blue-800 mb-4">> PROFILE</h3>
+                    <p class="text-base leading-relaxed text-gray-800">
+                        A dedicated and passionate Unreal Engine Game Developer with a strong foundation in Blueprints visual scripting and core gameplay design. My journey in game development has been a focused progression, starting with Unity and Construct to build a broad understanding of different engines, before specializing in the powerful capabilities of Unreal Engine. I thrive on building interactive mechanics, optimizing the player experience, and turning creative concepts into polished, engaging gameplay.
+                    </p>
+                    <div class="mt-8">
+                         <h4 class="font-bold text-lg text-blue-800 mb-4">> HISTORY</h4>
+                         <div class="border-l-2 border-blue-500/50 pl-6">
+                            <div class="mb-6 relative">
+                                <div class="absolute -left-[13px] top-1 w-6 h-6 bg-blue-400 border-4 border-[#f0f8ff]"></div>
+                                <p class="text-base text-blue-600 font-semibold">SEPT 2025</p>
+                                <h5 class="font-bold text-lg text-black">Unreal Dev Intern</h5>
+                                <p class="text-base text-gray-600">Feative Game Studio</p>
+                            </div>
+                         </div>
+                    </div>
+                </div>
+                <div class="md:col-span-2 panel p-6">
+                    <h3 class="font-bold text-lg text-blue-800 mb-4">> STATS</h3>
+                    <div class="mb-4 text-base">
+                        <h4 class="font-bold text-md text-black">BS Computer Science</h4>
+                        <p class="text-blue-600 font-semibold">Islamia University</p>
+                        <p class="text-gray-600">LEVEL: 5th Semester</p>
+                        <p class="text-gray-600">GPA: 3.21</p>
+                    </div>
+                     <h3 class="font-bold text-lg text-blue-800 mt-8 mb-4">> SPAWN_POINT</h3>
+                    <p class="text-gray-700 text-base">Hasilpur, Punjab, Pakistan</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Developer Journey Section -->
+        <section id="dev-journey" class="py-48 scroll-mt-28 section-hidden">
+            <div class="text-center mb-16">
+                <div class="section-title-wrapper">
+                    <h2 class="font-pixel text-2xl md:text-3xl neon-text-pixel">DEV_JOURNEY</h2>
+                </div>
+            </div>
+            <div class="max-w-4xl mx-auto text-center mb-16">
+                 <p class="text-base leading-relaxed text-gray-700">Throughout my entire academic and professional path, my core focus has been singular: game development. Each step, from learning foundational concepts in Unity to mastering the advanced systems in Unreal Engine, has been a deliberate move to deepen my expertise in creating interactive experiences.</p>
+            </div>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-8 md:gap-0">
+                <!-- Step 1: Unity -->
+                <div class="text-center">
+                    <div class="w-24 h-24 panel p-4 flex items-center justify-center mx-auto">
+                        <svg class="h-16 w-16 text-gray-800" viewBox="0 0 128 128" fill="currentColor"><path d="M127.32.68L64 32.33.68.68 0 0v128h128V0l-.68.68zM64 121.21L12.59 93.33V42.6L64 70.47l51.41-27.87v50.73L64 121.21zM11.69 34.67L64 63.33 116.31 34.67 64 6z"/></svg>
+                    </div>
+                    <h3 class="font-pixel text-sm mt-4">Unity</h3>
+                    <p class="text-sm text-gray-600">Expanding Skills</p>
+                </div>
+                
+                <div class="w-24 h-1 bg-blue-300 md:w-32 md:h-1"></div>
+
+                <!-- Step 2: Construct -->
+                 <div class="text-center">
+                    <div class="w-24 h-24 panel p-4 flex items-center justify-center mx-auto">
+                         <svg class="h-16 w-16 text-gray-800" viewBox="0 0 512 512" fill="currentColor"><path d="M251.335 256.002c0-58.339 47.329-105.669 105.669-105.669 22.181 0 42.482 6.904 59.429 18.513l-40.916 40.916c-6.84-4.832-15.17-7.75-24.181-7.75-27.614 0-50.002 22.388-50.002 50.002s22.388 50.002 50.002 50.002c9.012 0 17.341-2.918 24.181-7.75l40.916 40.916c-16.947 11.608-37.248 18.513-59.429 18.513-58.34 0-105.669-47.33-105.669-105.67zM0 256.002c0-58.339 47.329-105.669 105.669-105.669h106.669v211.338H105.669C47.329 361.671 0 314.341 0 256.002z m406.331 0c0-22.181-6.904-42.482-18.513-59.429l40.916-40.916c14.739 21.018 23.264 47.168 23.264 74.677v10.338h-45.668v-10.338z m0-160v10.338h45.668V96.002h-45.668z m-18.513 18.513c-16.947-11.608-37.248-18.513-59.429-18.513v-45.668h10.338c27.509 0 53.659 8.525 74.677 23.264l-40.916 40.916z m59.429 141.487c14.739-21.018 23.264-47.168 23.264-74.677v-10.338h45.668v10.338c0 58.339-47.329 105.669-105.669 105.669h-10.338v-45.668h10.338c27.509 0 53.659-8.525 74.677-23.264z m-23.264-74.677v10.338h45.668v-10.338z m-40.916 40.916c-6.84 4.832-15.17 7.75-24.181 7.75v45.668h10.338c27.509 0 53.659-8.525 74.677-23.264l-40.916-40.916z"/></svg>
+                    </div>
+                    <h3 class="font-pixel text-sm mt-4">Construct</h3>
+                    <p class="text-sm text-gray-600">Foundations</p>
+                </div>
+
+                <div class="w-24 h-1 bg-blue-300 md:w-32 md:h-1"></div>
+                
+                <!-- Step 3: Unreal -->
+                <div class="text-center">
+                    <div class="w-24 h-24 panel p-4 flex items-center justify-center mx-auto bg-blue-100 border-blue-500">
+                        <svg class="h-16 w-16 text-blue-800" viewBox="0 0 24 24" fill="currentColor"><path d="M12.313 12.313V2.109C9.851 2.109 8.21 3.75 8.21 6.2v11.6c0 2.45 1.64 4.091 4.102 4.091h4.94c2.461 0 4.102-1.64 4.102-4.091V10.125c0-.168-.013-.336-.033-.5l-.422-2.589c-.129-.738-.691-1.27-1.492-1.27h-5.46c-.547 0-1.23.2-1.488.563l-1.226 1.719c.258.332.68.527 1.149.527h4.08c1.082 0 1.957.875 1.957 1.957v5.875c0 .543-.441.984-.984.984s-.984-.441-.984-.984v-6.563zm-2.852 8.278c1.46 0 2.648-1.09 2.648-2.648v-5.461h1.25v5.46c0 1.461 1.188 2.649 2.649 2.649h5.187c1.86 0 3.328-1.547 3.328-3.328V10.124c0-.215-.027-.426-.062-.633l-.422-2.589c-.317-1.785-1.844-3.1-3.676-3.1h-5.46c-.848 0-1.586.27-2.152.75l-1.227 1.719c-.34.476-.715.894-1.121 1.258V6.2c0-1.879-1.2-3.328-2.648-3.328H12.31C10.238 2.871 9.46 4.1 9.46 5.75v12.5c0 1.879 1.2 3.328 2.648 3.328h.008z M13.883 7.242h2.93v2.059h-2.93zm2.426 4.8h-2.426V9.55h2.426z M17.062 12.04h-3.18v2.672h3.18z m-.25 2.93c-.09.1-.25.152-.531.152h-2.875l-1.066-1.43c-.09-.074-.367-.246-.437-.246h-.008c-.461 0-.883-.195-1.148-.527V5.59c0-.68.469-1.082 1.25-1.082h4.5v2.754c.121.1.297.152.531.152h4.5c.25 0 .438-.082.531-.152v2.754c-.121-.1-.297-.152-.531-.152h-2.426v2.059h2.426c.25 0 .438-.082.531-.152v2.754c-.121.1-.297.152-.531-.152H17.06v2.754z"/></svg>
+                    </div>
+                    <h3 class="font-pixel text-sm mt-4">Unreal Engine</h3>
+                    <p class="text-sm text-blue-800 font-semibold">Specialization</p>
+                </div>
+            </div>
+        </section>
+
+         <!-- Dev Philosophy Section -->
+        <section id="dev-philosophy" class="py-48 scroll-mt-28 section-hidden">
+            <div class="text-center mb-16">
+                <div class="section-title-wrapper">
+                    <h2 class="font-pixel text-2xl md:text-3xl neon-text-pixel">DEV_PHILOSOPHY</h2>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 text-center">
+                <div class="panel p-6 flex flex-col items-center">
+                    <svg class="h-16 w-16 mb-4 text-blue-800" style="image-rendering: pixelated;" viewBox="0 0 64 64" fill="currentColor"><path d="M18 18h28v4H18z m0 8h28v4H18z M12 18h4v12h-4z M48 18h4v12h-4z M30 34h4v6h-4z M20 40h24v4H20z"/></svg>
+                    <h3 class="font-pixel text-lg text-blue-800 mb-4">Gameplay First</h3>
+                    <p class="text-base text-gray-700">Core mechanics must be fun and engaging before any other element is built upon them. A solid gameplay loop is the foundation of any great game.</p>
+                </div>
+                <div class="panel p-6 flex flex-col items-center">
+                    <svg class="h-16 w-16 mb-4 text-blue-800" style="image-rendering: pixelated;" viewBox="0 0 64 64" fill="currentColor"><path d="M32 10a12 12 0 100 24a12 12 0 000-24z m-18 34h36v6H14z"/></svg>
+                    <h3 class="font-pixel text-lg text-blue-800 mb-4">Player-Centric</h3>
+                    <p class="text-base text-gray-700">Designing with the player's experience in mind is paramount. From intuitive UI to satisfying feedback, the player's enjoyment is the ultimate goal.</p>
+                </div>
+                <div class="panel p-6 flex flex-col items-center">
+                   <svg class="h-16 w-16 mb-4 text-blue-800" style="image-rendering: pixelated;" viewBox="0 0 64 64" fill="currentColor"><path d="M26 8h12v8h8v12h8v12H42v8H22v-8h-8V28h8zm12 14a6 6 0 100 12a6 6 0 000-12z"/></svg>
+                    <h3 class="font-pixel text-lg text-blue-800 mb-4">Optimization</h3>
+                    <p class="text-base text-gray-700">A game that doesn't run well is a game that won't be played. I prioritize clean, efficient code and optimized assets to ensure a smooth experience on all target platforms.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Missions Section -->
+        <section id="missions" class="py-48 scroll-mt-28 section-hidden">
+             <div class="text-center mb-12">
+                <div class="section-title-wrapper">
+                    <h2 class="font-pixel text-2xl md:text-3xl neon-text-pixel">COMPLETED_MISSIONS</h2>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="panel p-6 flex flex-col justify-between transform hover:-translate-y-1 transition-transform duration-300">
+                    <div>
+                        <div class="w-full h-40 bg-black/5 mb-4 flex items-center justify-center border-2 border-blue-700/20 p-4">
+                            <svg class="h-full w-full mission-visual text-blue-900" style="image-rendering: pixelated;" viewBox="0 0 64 64" fill="currentColor"><path d="M12 12h40v40H12z M20 20h4v4h-4z m8 0h4v4h-4z m8 0h4v4h-4z M20 28h4v4h-4z m16 0h4v4h-4z M20 36h4v4h-4z m8 0h4v4h-4z m8 0h4v4h-4z"/></svg>
+                        </div>
+                        <h3 class="font-bold text-lg text-blue-800 mb-2">Zombie Crush (Desktop FPS)</h3>
+                        <p class="text-base leading-relaxed text-gray-700 mb-4">Solely developed and implemented a dynamic wave-based survival mode using Blueprints. I engineered the state-machine AI for zombies with pathfinding and attack patterns, and built all core weapon mechanics and player stats.</p>
+                    </div>
+                    <button class="pixel-button mt-4 p-2 text-center text-sm font-pixel group play-video-btn">PLAY <span class="group-hover:animate-ping inline-block">▶</span></button>
+                </div>
+                <div class="panel p-6 flex flex-col justify-between transform hover:-translate-y-1 transition-transform duration-300">
+                    <div>
+                         <div class="w-full h-40 bg-black/5 mb-4 flex items-center justify-center border-2 border-blue-700/20 p-4">
+                            <svg class="h-full w-full mission-visual text-blue-900" style="image-rendering: pixelated;" viewBox="0 0 64 64" fill="currentColor"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="18" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="8" fill="currentColor"/></svg>
+                        </div>
+                        <h3 class="font-bold text-lg text-blue-800 mb-2">Battlefield-Inspired UI System</h3>
+                        <p class="text-base leading-relaxed text-gray-700 mb-4">As a solo project, I designed and built a robust, data-driven UI framework using Unreal Motion Graphics (UMG). This involved creating a library of reusable widgets for key HUD elements, ensuring the system was scalable and efficient.</p>
+                    </div>
+                    <button class="pixel-button mt-4 p-2 text-center text-sm font-pixel group play-video-btn">PLAY <span class="group-hover:animate-ping inline-block">▶</span></button>
+                </div>
+                <div class="panel p-6 flex flex-col justify-between transform hover:-translate-y-1 transition-transform duration-300">
+                    <div>
+                         <div class="w-full h-40 bg-black/5 mb-4 flex items-center justify-center border-2 border-blue-700/20 p-4">
+                            <svg class="h-full w-full mission-visual text-blue-900" style="image-rendering: pixelated;" viewBox="0 0 64 64" fill="currentColor"><path d="M12 12h40v4h-40z m0 8h40v4h-40z m0 8h20v4h-20z m0 8h28v4h-28z m0 8h16v4h-16z"/></svg>
+                        </div>
+                        <h3 class="font-bold text-lg text-blue-800 mb-2">Extraction Shooter (Mobile)</h3>
+                        <p class="text-base leading-relaxed text-gray-700 mb-4">Individually developed all core mechanics for this tactical mobile shooter, including inventory and loot systems. I focused heavily on performance optimization, refining AI behaviors and level geometry to ensure a smooth framerate.</p>
+                    </div>
+                     <button class="pixel-button mt-4 p-2 text-center text-sm font-pixel group play-video-btn">PLAY <span class="group-hover:animate-ping inline-block">▶</span></button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Future Missions Section -->
+        <section id="future-missions" class="py-48 scroll-mt-28 section-hidden">
+            <div class="text-center mb-16">
+                <div class="section-title-wrapper">
+                    <h2 class="font-pixel text-2xl md:text-3xl neon-text-pixel">FUTURE_MISSIONS</h2>
+                </div>
+            </div>
+            <div class="max-w-4xl mx-auto panel p-8">
+                <p class="text-center text-base leading-relaxed text-gray-800">My ambition is to join a world-class international game studio and contribute to titles that captivate a global audience. I am passionate about the collaborative process of building large-scale games and want to apply my skills to create memorable, fun-filled experiences for players everywhere. I am particularly driven to tackle the next generation of challenges in:</p>
+                <ul class="mt-6 space-y-2 text-left list-disc list-inside text-base text-gray-700">
+                    <li><span class="font-semibold text-blue-800">Advanced AI Systems:</span> Developing complex, believable enemy and NPC behaviors for immersive, living worlds.</li>
+                    <li><span class="font-semibold text-blue-800">Multiplayer Gameplay:</span> Engineering robust networking and systems for seamless online co-op and competitive experiences.</li>
+                    <li><span class="font-semibold text-blue-800">Procedural Content Generation:</span> Leveraging technology to build vast, dynamic, and replayable game worlds.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Loadout Section -->
+        <section id="loadout" class="py-48 scroll-mt-28 section-hidden">
+             <div class="text-center mb-12">
+                <div class="section-title-wrapper">
+                    <h2 class="font-pixel text-2xl md:text-3xl neon-text-pixel">LOADOUT // SKILLS</h2>
+                </div>
+            </div>
+            <div class="skill-terminal">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                    <span class="skill-item">> Blueprints</span>
+                    <span class="skill-item">> Gameplay Mechanics</span>
+                    <span class="skill-item">> AI Behavior Trees</span>
+                    <span class="skill-item">> UI/UX & UMG</span>
+                    <span class="skill-item">> FPS Development</span>
+                    <span class="skill-item">> Mobile Optimization</span>
+                    <span class="skill-item">> Level Design & Layout</span>
+                    <span class="skill-item">> Debugging & Profiling</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comms Section -->
+        <section id="comms" class="py-48 scroll-mt-28 text-center section-hidden">
+             <div class="text-center mb-12">
+                <div class="section-title-wrapper">
+                    <h2 class="font-pixel text-2xl md:text-3xl neon-text-pixel">GET IN TOUCH</h2>
+                </div>
+            </div>
+             <p class="max-w-3xl mx-auto mb-16 text-gray-700 text-base leading-relaxed">I'm actively seeking new opportunities to contribute to innovative game development projects. Whether you have a challenging role, a groundbreaking idea, or just want to talk about games, my inbox is always open. Let's create something incredible together.</p>
+             <div class="flex justify-center items-center flex-wrap gap-8 md:gap-12">
+                <!-- Email Button -->
+                <a href="mailto:samiullahcheema147@gmail.com" class="group text-center">
+                    <p class="font-pixel text-xs text-blue-900 mb-3">EMAIL</p>
+                    <div class="pixel-button p-4 w-32 h-32 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 text-blue-900"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    </div>
+                </a>
+                <!-- LinkedIn Button -->
+                <a href="https://www.linkedin.com/in/samiullah-cheema-317687286?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" target="_blank" class="group text-center">
+                    <p class="font-pixel text-xs text-blue-900 mb-3">LINKEDIN</p>
+                    <div class="pixel-button p-4 w-32 h-32 flex items-center justify-center">
+                       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 text-blue-900"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                    </div>
+                </a>
+                <!-- WhatsApp Button -->
+                 <a href="https://wa.me/923057733448" target="_blank" class="group text-center">
+                    <p class="font-pixel text-xs text-blue-900 mb-3">WHATSAPP</p>
+                    <div class="pixel-button p-4 w-32 h-32 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 text-blue-900"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    </div>
+                </a>
+             </div>
+        </section>
+        <footer class="text-center py-8 border-t-2 border-blue-800/10 mt-16">
+            <p class="text-xs text-gray-500">SYSTEM_STATUS: <span class="text-blue-600 font-semibold">ONLINE</span> | &copy; 2025 Samiullah Cheema</p>
+        </footer>
+    </main>
+    
+</div>
+
+<!-- Video Modal -->
+<div id="video-modal" class="video-modal hidden">
+    <div class="video-container">
+        <span id="close-video-btn" class="close-video">&times;</span>
+        <video id="project-video" controls>
+            <source src="data:video/mp4;base64,AAAAIGZ0eXBNNFYgAAACAGlzb21hdmMxbXA0MjAAAAhpaGRyAAAABuAAABoCAAABAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAABAAAAAAAAAAAAAAAAAAYODhAAEAAAAAEAAAAAABobs3Rzc2QAAAAAAAAAAQAAAIhzdHNjAAAAAAAAAAEAAAABAAAAAQAAAAEAAABoc3RzcwAAAAAAAAABAAAAAQAAAIJjdHRzAAAAAAAAAAUAAAABAAAAAAQAAAABAAAAEAAAAAEAAABYAAAAAQAAAEgAAAABAAAAHAAAAApsdGJsLwAAAAxuYXRpdmVfbWVkaWEvbWV0YS1kYXRhL3Jlc29sdXRpb24AAAAAEgAAAG1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXIAAAAAAAAAAAAAAAAAAAAAAAAAYmdlbgAAAAAQAAAAaXBtcAAAAAAAAAABAAAACGl0dW5lcy0xAAAAAAAAAAAAABppdHVuLWdlbnJlLTEAAAAAEwAAAGl0dW4tdHJhY2stY291bnQtMQAAAAATAAAAaXR1bi1kaXNrLWNvdW50LTEAAAAAEwAAAGl0dW4tY29tcG9zZXItMQAAAAATAAAAaXR1bi1hcnRpc3QtMQAAAAATAAAAaXR1bi1hcnRpc3QtYWxidW0tMQAAAAATAAAAaXR1bi1zb25nLW5hbWUtMQAAAAATAAAAaXR1bi10cmFjay1kdXJhdGlvbi0xAAAAABMAAABpdHVuLWNvbW1lbnRzLTEAAAAAEwAAAGl0dW4tZ3JvdXBpbmctMQAAAAATAAAAaXR1bi1wdXJjaGFzZS1kYXRlLTEAAAAAEwAAAGl0dW4tdHlwZS0xAAAAABMAAABpdHVuLWV4dGVuc2lvbi0xAAAAABMAAABpdHVuLXByb2R1Y3Rpb24tMQAAAAATAAAAaXR1bi1jb21wbGV4LWluZm8tMQAAAAATAAAAaXR1bi1zb2Z0d2FyZS12ZXJzaW9uLTEAAAAAEwAAAGl0dW4tY29udGVudC1pZC0xAAAAABMAAABpdHVuLWtleXdvcmRzLTEAAAAAEwAAAGl0dW4tZW5jb2RlcjoxAAAAABMAAABpdHVuLWFsYnVtLTEAAAAAEwAAAGl0dW4tcGxheWFnYXA6MQAAAAATAAAAaXR1bi1wcmV2aWV3OjEAAAAAEwAAAGl0dW4tY29waXJpZ2h0OjEAAAAAEwAAAGl0dW4tZGVzY3JpcHRpb246MQAAAAATAAAAaXR1bi1jYXRlZ29yeS0xAAAAABMAAABpdHVuLWFydHdvcms6MQAAAAATAAAAaXR1bi11cmw6MQAAAAATAAAAaXR1bi1lcGlzb2RlLWlkOjEAAAAAEwAAAGl0dW4tZXBpc29kZToxAAAAABMAAABpdHVuLW5ldHdvcms6MQAAAAATAAAAaXR1bi10dnNob3c6MQAAAAATAAAAaXR1bi10dnNlYXNvbjoxAAAAABMAAABpdHVuLWFsYnVtLWFydGlzdDoxAAAAABMAAABpdHVuLXRpdGxlLXNvcnQtb3ZlcnJpZGU6MQAAAAATAAAAaXR1bi1hcnRpc3Qtc29ydC1vdmVycmlkZToxAAAAABMAAABpdHVuLWFsYnVtLXNvcnQtb3ZlcnJpZGU6MQAAAAATAAAAaXR1bi1jb21wb3Nlci1zb3J0LW92ZXJyaWRlOjEAAAAAEwAAAGl0dW4tY29udGVudC1yYXRpbmc6MQAAAAATAAAALWRhdGEAAAAAEgAAAG1kYXQAAAP_CwhsZGF0AQUAAAASAAAATVVJRDY0QUc4N1lQQUwAAAAAAwAAAAxtZGlhAAAAAwAAAC5tZXRhLWRhdGEvZ2xvYmFsLW1ldGEtZGF0YS9jb20uYW5kcm9pZC52ZXJzaW9uAAAAAAASAAAAZ2xvYmFsLW1ldGEtZGF0YS9jb20uYW5kcm9pZC5jYXB0dXJlLWZwcwAAAAASAAAAVG9vbHMgbWVkaWEtcXVhbGl0eSAAAAAAEgAAAGNvbS5hbmRyb2lkLmNyZWF0aW9uLXRpbWUAAAAAEgAAAGNvbS5hbmRyb2lkLmh3LWluZm8AAAAAEgAAAGNvbS5hbmRyb2lkLm1hbnVmYWN0dXJlAAAAABIAAAAJbG9jYXRpb24AAAAAEgAAAG1vbW15LW1ldGEAAAAAEgAAAENvbXBhbnktbWV0YS1kYXRhAAAAABIAAAByZWdpb24tZGF0YQAAAAASAAAAZmlybXdhcmUtZGF0YQAAAAASAAAAA3V1aWQAAAAAEgAAAG1kYXQAAP__AAAB7212aGQAAAAAAAAAAAAAAAAAAAPoAAAhEwABAAABAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAGGlvZHMAAAAAEAcA_wMASgACAgYJVAECBAE_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v7_v-state-machine-ai-for-zombies-with-pathfinding-and-attack-patterns-and-built-all-core-weapon-mechanics-and-player-stats"/>
+        </video>
+    </div>
+</div>
+
+    <script>
+        // --- Mobile Menu Toggle ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // --- Video Modal ---
+        const videoModal = document.getElementById('video-modal');
+        const projectVideo = document.getElementById('project-video');
+        const playButtons = document.querySelectorAll('.play-video-btn');
+        const closeVideoBtn = document.getElementById('close-video-btn');
+
+        playButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.preventDefault(); // Prevent default anchor behavior
+                videoModal.classList.remove('hidden');
+                // Ensure the video is ready to play
+                if (projectVideo.readyState >= 2) {
+                    projectVideo.play().catch(error => {
+                        console.info("Video play interrupted, this is expected if closed quickly.");
+                    });
+                }
+            });
+        });
+
+        const closeVideo = () => {
+            videoModal.classList.add('hidden');
+            projectVideo.pause();
+            projectVideo.currentTime = 0;
+        };
+        
+        closeVideoBtn.addEventListener('click', closeVideo);
+        videoModal.addEventListener('click', (e) => {
+            if(e.target === videoModal) {
+                closeVideo();
+            }
+        });
+
+
+        // --- Sound Effects ---
+        let soundReady = false;
+        let isSoundPlaying = false;
+        
+        const powerOnSound = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.5 }
+        }).toDestination();
+        const typingSound = new Tone.MembraneSynth({
+            pitchDecay: 0.01,
+            octaves: 2,
+            envelope: { attack: 0.001, decay: 0.1, sustain: 0.01, release: 0.1 }
+        }).toDestination();
+        const hoverSound = new Tone.Synth({
+            oscillator: { type: 'square' },
+            envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 0.1 }
+        }).toDestination();
+        const clickSound = new Tone.Synth({
+            oscillator: { type: 'square' },
+            envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 0.1 }
+        }).toDestination();
+        
+        // Initialize sound on first user interaction
+        const initializeSound = () => {
+            if (!soundReady) {
+                Tone.start().then(() => {
+                    soundReady = true;
+                    powerOnSound.triggerAttackRelease('C2', '0.5');
+                });
+            }
+            document.body.removeEventListener('mousedown', initializeSound);
+            document.body.removeEventListener('keydown', initializeSound);
+        };
+        document.body.addEventListener('mousedown', initializeSound);
+        document.body.addEventListener('keydown', initializeSound);
+
+        // --- Typewriter Effect ---
+        const nameText = "SAMIULLAH CHEEMA";
+        const titleText = "Unreal Engine Game Developer";
+        const nameElement = document.getElementById('typewriter-name');
+        const titleElement = document.getElementById('typewriter-title');
+        let i = 0;
+        let j = 0;
+        
+        nameElement.innerHTML = '';
+        titleElement.innerHTML = '';
+
+        function typeWriter() {
+            if (i < nameText.length) {
+                nameElement.innerHTML += nameText.charAt(i);
+                if(soundReady) typingSound.triggerAttackRelease('C1', '8n');
+                i++;
+                setTimeout(typeWriter, 120);
+            } else {
+                 if (j < titleText.length) {
+                    if (j === 0) titleElement.style.borderRight = '.15em solid #0d173b';
+                    titleElement.innerHTML += titleText.charAt(j);
+                    if(soundReady) typingSound.triggerAttackRelease('C2', '8n', Tone.now() + 0.01);
+                    j++;
+                    setTimeout(typeWriter, 90);
+                } else {
+                     titleElement.style.borderRight = 'none';
+                }
+            }
+        }
+        
+        setTimeout(() => {
+            nameElement.innerHTML = ''; 
+            titleElement.innerHTML = '';
+            typeWriter();
+        }, 500);
+
+
+        // --- Scroll Animations ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('section-visible');
+                    entry.target.classList.remove('section-hidden');
+                }
+            });
+        }, { threshold: 0.1, root: document.querySelector('.crt-screen') });
+
+        const sections = document.querySelectorAll('.section-hidden');
+        sections.forEach(section => observer.observe(section));
+
+        // --- Smooth scrolling for nav links ---
+        const crtScreen = document.querySelector('.crt-screen');
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetElement = document.querySelector(this.getAttribute('href'));
+                crtScreen.scrollTo({
+                    top: targetElement.offsetTop - 100, 
+                    behavior: 'smooth'
+                });
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+
+        // --- Hover/Click Sound Effects ---
+        document.querySelectorAll('.nav-item, a[target="_blank"], .group, .skill-item, .pixel-button').forEach(elem => {
+            elem.addEventListener('mouseenter', () => {
+                if (soundReady && !isSoundPlaying) {
+                    isSoundPlaying = true;
+                    hoverSound.triggerAttackRelease('C3', '8n', Tone.now());
+                    setTimeout(() => { isSoundPlaying = false }, 150); // Debounce
+                }
+            });
+            elem.addEventListener('click', () => {
+                if (soundReady) {
+                    clickSound.triggerAttackRelease('G3', '8n', Tone.now());
+                }
+            });
+        });
+
+    </script>
+
+</body>
+</html>
